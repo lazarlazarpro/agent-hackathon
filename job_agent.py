@@ -143,16 +143,24 @@ def fetch_all_jobs_parallel(companies: list[str]) -> list[Job]:
 
 
 def fetch_job_detail(company: str, job_id: int) -> str:
-    """Returns the job description (HTML stripped to text-ish)."""
+    """Returns the job description (HTML stripped). Returns '' on failure."""
     url = f"https://boards-api.greenhouse.io/v1/boards/{company}/jobs/{job_id}"
-    r = httpx.get(url, timeout=20)
-    r.raise_for_status()
-    content = r.json().get("content", "")
-    # Cheap HTML strip — Claude handles raw HTML fine but we trim for tokens.
-    import re
-    text = re.sub(r"<[^>]+>", " ", content)
-    text = re.sub(r"\s+", " ", text).strip()
-    return text[:6000]  # cap
+    for attempt in range(2):
+        try:
+            r = httpx.get(url, timeout=15)
+            if r.status_code != 200:
+                return ""
+            content = r.json().get("content", "")
+            import re
+            text = re.sub(r"<[^>]+>", " ", content)
+            text = re.sub(r"\s+", " ", text).strip()
+            return text[:6000]
+        except httpx.HTTPError:
+            if attempt == 0:
+                time.sleep(1)
+                continue
+            return ""
+    return ""
 
 
 # ---------------------------------------------------------------- query parser
@@ -319,7 +327,7 @@ def run(query: str, *, submit: bool = False, confirm: bool = False) -> None:
         return score_job(client, model, profile, query, j, desc)
 
     scored: list[ScoredJob] = []
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         for s in pool.map(_score_one, matched):
             if s:
                 scored.append(s)
