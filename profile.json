@@ -1,0 +1,23 @@
+{
+  "name": "Lazar Pejic",
+  "email": "pejiclazar95@gmail.com",
+  "summary": "Software engineer with 6 years of backend + infra experience. Recently shipped agentic systems on TokenRouter / Anthropic stack.",
+  "wants": [
+    "remote-first or EU-based roles",
+    "backend / platform / infra / agent-related",
+    "Series B+ companies, $150k+"
+  ],
+  "must_avoid": [
+    "pure frontend",
+    "consulting",
+    "junior roles"
+  ],
+  "skills": [
+    "Python",
+    "Go",
+    "Postgres",
+    "Kafka",
+    "AWS",
+    "agent infra"
+  ]
+}
